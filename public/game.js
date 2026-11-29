@@ -55,6 +55,19 @@ export function judge(question, value, index, { assisted = false, clue = 0 } = {
     points: correct ? max : 0, challenged: false, canChallenge: !choice && Boolean(value.trim()) };
 }
 
+export function recordGuess(game, value) {
+  const { quiz, index, results } = game;
+  if (results[index]) return;
+  const final = index === FINAL_INDEX;
+  const result = judge(final ? quiz.final : quiz.questions[index], value, index, game);
+  if (final && value && !result.correct) {
+    game.rejectedGuess = result;
+    return;
+  }
+  game.rejectedGuess = null;
+  results.push(result);
+}
+
 export function challenge(result) {
   if (result.correct || !result.canChallenge) return result;
   return { ...result, challenged: !result.challenged, points: result.challenged ? 0 : result.max };

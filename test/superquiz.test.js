@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { demo } from '../public/demo.js';
-import { availablePoints, judge, challenge, matches, summarize, MAX_SCORE } from '../public/game.js';
+import { availablePoints, judge, recordGuess, challenge, matches, summarize, MAX_SCORE } from '../public/game.js';
 import { generateQuiz, signatures, validateQuiz } from '../generation.js';
 import { makeServer } from '../server.js';
 
@@ -24,6 +24,33 @@ test('options and clues lower points; challenges use the original available poin
   assert.equal(challenge(challenge(rejected)).points, 0);
   const passed = judge(demo.final, '', 15);
   assert.equal(challenge(passed).points, 0);
+});
+
+test('Who Am I allows repeated guesses without spending points or recording a result', () => {
+  const game = { quiz: demo, index: 15, clue: 0, results: Array(15).fill({ points: 0 }) };
+  for (const guess of ['Marie Curie', 'Ada Lovelace', 'Grace Hopper']) {
+    recordGuess(game, guess);
+    assert.equal(game.results.length, 15);
+    assert.equal(game.rejectedGuess.value, guess);
+    assert.equal(game.rejectedGuess.max, 5);
+  }
+  recordGuess(game, 'Johnson');
+  assert.equal(game.results[15].points, 5);
+  assert.equal(game.rejectedGuess, null);
+  recordGuess(game, 'Johnson');
+  assert.equal(game.results.length, 16);
+});
+
+test('Who Am I gives credit at the current clue and allows giving up', () => {
+  const game = { quiz: demo, index: 15, clue: 4, results: Array(15).fill({ points: 0 }) };
+  recordGuess(game, 'Ada Lovelace');
+  recordGuess(game, 'Katherine Johnson');
+  assert.equal(game.results[15].points, 1);
+  game.results.pop();
+  recordGuess(game, 'Ada Lovelace');
+  recordGuess(game, '');
+  assert.equal(game.results[15].points, 0);
+  assert.equal(game.rejectedGuess, null);
 });
 
 test('aliases, accents, initials, and typos work without fuzzing choices or years', () => {

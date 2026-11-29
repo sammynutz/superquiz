@@ -1,5 +1,5 @@
 import { demo } from './demo.js';
-import { availablePoints, judge, challenge, summarize, MAX_SCORE, FINAL_INDEX } from './game.js';
+import { availablePoints, recordGuess, challenge, summarize, MAX_SCORE, FINAL_INDEX } from './game.js';
 
 const main = document.querySelector('#main');
 const home = document.querySelector('#home');
@@ -78,7 +78,7 @@ function shareURL(id) {
 }
 
 function start(quiz) {
-  game = { quiz, index: 0, clue: 0, assisted: false, results: [], finished: false };
+  game = { quiz, index: 0, clue: 0, assisted: false, results: [], rejectedGuess: null, finished: false };
   globalThis.history.replaceState(null, '', shareURL(quiz.id));
   renderGame();
 }
@@ -192,12 +192,19 @@ function renderGame() {
     form.append(label, input);
   }
   const actions = el('div', null, 'actions');
-  const submit = el('button', 'Lock in answer', 'primary');
+  const submit = el('button', final ? 'Submit guess' : 'Lock in answer', 'primary');
   submit.type = 'submit';
   actions.append(submit);
   if (final && clue < 4) actions.append(button('Reveal next clue (' + (points - 1) + ' pts)', 'clue'));
   if (!final && index >= 10 && !assisted) actions.append(button('Reveal options (1 pt)', 'hint'));
-  actions.append(button('Pass', 'pass', 'text-button'));
+  actions.append(button(final ? 'Give up and reveal answer' : 'Pass', 'pass', 'text-button'));
+  if (final && game.rejectedGuess) {
+    const feedback = el('p', 'Incorrect guess. Try again for the same points or reveal another clue if available.', 'notice');
+    feedback.id = 'guess-feedback';
+    form.querySelector('#answer').setAttribute('aria-describedby', feedback.id);
+    form.prepend(feedback);
+    actions.append(button('Challenge guess and reveal answer', 'challenge-guess', 'text-button'));
+  }
   form.append(actions);
   card.append(form);
   updatePage('game', view);
@@ -206,9 +213,9 @@ function renderGame() {
 
 function record(value) {
   if (game.results[game.index]) return;
-  const q = game.index === FINAL_INDEX ? game.quiz.final : game.quiz.questions[game.index];
-  game.results.push(judge(q, value, game.index, game));
+  recordGuess(game, value);
   renderGame();
+  if (game.rejectedGuess) main.querySelector('#answer').focus();
 }
 
 function saveAttempt() {
@@ -320,8 +327,13 @@ document.addEventListener('click', async event => {
       return renderGame();
     case 'clue':
       game.clue++;
+      game.rejectedGuess = null;
       return renderGame();
     case 'pass': return record('');
+    case 'challenge-guess':
+      game.results.push(challenge(game.rejectedGuess));
+      game.rejectedGuess = null;
+      return renderGame();
     case 'challenge':
       game.results[game.index] = challenge(game.results[game.index]);
       return renderGame();
