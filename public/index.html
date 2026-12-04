@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#131311">
+  <meta name="description" content="Superquiz is a cooperative general knowledge quiz for two or more players.">
+  <title>Superquiz — Trivia for teams</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame nav">
+      <button type="button" class="wordmark" data-action="home" aria-label="Superquiz home"><span class="brand-icon" aria-hidden="true">✳</span> SUPERQUIZ</button>
+      <nav aria-label="Main navigation">
+        <button type="button" data-action="home" data-nav="home">Play</button>
+        <button type="button" data-action="history" data-nav="history">History</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="frame"></main>
+  <footer class="frame footer"><span>SUPERQUIZ</span><span>General knowledge for curious teams.</span></footer>
+  <template id="home">
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow"><span class="dot"></span> COOPERATIVE TRIVIA</p>
+        <h1 tabindex="-1">Two minds.<br><em>One answer.</em></h1>
+        <p class="intro">Get your team together for a general knowledge quiz. Talk it through, choose one answer, and see how close you can get to 35.</p>
+        <div class="actions">
+          <button class="primary" data-action="demo">Play demo quiz</button>
+          <button class="secondary" data-action="generate" hidden>Generate a quiz</button>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-label">THE SUPERQUIZ<br>GAME ROOM</div>
+        <div class="ticket ticket-back"></div><div class="ticket ticket-front">?</div>
+        <div class="art-caption"><span>GENERAL KNOWLEDGE</span><span>+35 PTS</span></div>
+      </div>
+    </section>
+    <p id="home-status" class="notice" role="status" hidden></p>
+    <section class="rounds" aria-labelledby="round-title">
+      <div class="section-heading"><h2 id="round-title">The rounds</h2><span>35 POINTS TOTAL</span></div>
+      <div class="round-grid">
+        <article><p class="eyebrow">01 / EASY</p><h3>Warm-up</h3><p>5 multiple-choice questions</p><strong>1 pt each</strong></article>
+        <article><p class="eyebrow">02 / MEDIUM</p><h3>Think it through</h3><p>5 mixed-format questions</p><strong>2 pts each</strong></article>
+        <article><p class="eyebrow">03 / HARD</p><h3>Deep cuts</h3><p>5 written answers. Reveal options for 1 point.</p><strong>3 pts each</strong></article>
+        <article class="final-round"><p class="eyebrow">04 / FINAL</p><h3>Who Am I?</h3><p>5 clues. Guess early to score more.</p><strong>Up to 5 pts</strong></article>
+      </div>
+    </section>
+    <section class="join">
+      <div><h2>Got a quiz ID?</h2><p>Play the same questions as your friends.</p></div>
+      <form id="join-form">
+        <label class="sr-only" for="quiz-id">Quiz ID or share link</label>
+        <input id="quiz-id" name="id" placeholder="Quiz ID or share link" maxlength="500" required autocapitalize="none" spellcheck="false">
+        <button class="secondary" type="submit">Join quiz</button>
+      </form>
+    </section>
+  </template>
+</body>
+</html>
